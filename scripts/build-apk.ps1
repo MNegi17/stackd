@@ -18,5 +18,6 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'APK signature verification failed' }
     New-Item -ItemType Directory -Force public/downloads | Out-Null
     Copy-Item -LiteralPath $apk -Destination public/downloads/stackd-v0.2.apk
+    Copy-Item -LiteralPath $apk -Destination public/downloads/stackd-latest.apk
     Get-FileHash public/downloads/stackd-v0.2.apk -Algorithm SHA256
 } finally { Pop-Location }
