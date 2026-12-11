@@ -1,3 +1,6 @@
+import CategoryDonut from "./CategoryDonut";
+import {salaryForecast} from "./forecast";
+import {validateTransaction} from "./validation";
 import NativeSplash from "./NativeSplash";
 import {catchUpDaily} from "./daily";
 import { isNative, shareNativeFile, printReport, authRedirect } from "./native";
@@ -67,9 +70,6 @@ import {
   Tooltip,
   BarChart,
   Bar,
-  PieChart,
-  Pie,
-  Cell,
   Legend,
 } from "recharts";
 import {
@@ -928,7 +928,6 @@ export default function App({
               Syncing your workspace…
             </div>
           )}
-          {["Overview","Transactions"].includes(page)&&<section className="sk-daily-panel"><div><strong>Daily spending, on repeat.</strong><small>Set your usual amount once.</small></div><Button onClick={()=>add("transactions","expense",true)}><Repeat size={16}/>Daily auto-entry</Button>{data.transactions.filter(t=>t.frequency==="Daily").map(t=><div className="sk-daily-plan" key={t.id}><div><strong>{money(t.amount||0)} / day</strong><span>{t.name} · {t.recurring?"Active":"Paused"}</span></div><button onClick={()=>setEditor({table:"transactions",item:t,daily:true})}>Edit</button><button disabled={busy} onClick={async()=>{setBusy(true);try{await save("transactions",{...t,recurring:!t.recurring,next_date:!t.recurring?(t.date===today()?nextDate(today(),"Daily"):today()):undefined})}catch(e){notice(errorMessage(e))}finally{setBusy(false)}}}>{t.recurring?"Pause":"Resume"}</button></div>)}</section>}
           {page === "Overview" && (
             <>
               <div className="sk-dashboard-deck">
@@ -2284,68 +2283,7 @@ function CashChart({
     </div>
   );
 }
-function CategoryChart({ rows }: { rows: RecordItem[] }) {
-  const groups = Array.from(
-    new Set(
-      rows
-        .filter((r) => r.type === "expense" || r.type === "refund")
-        .map((r) => r.category || "Other"),
-    ),
-  )
-    .map((name) => ({ name, value: spending(rows, name) }))
-    .filter((r) => r.value > 0)
-    .sort((a, b) => b.value - a.value);
-  const total = groups.reduce((s, c) => s + c.value, 0);
-  return groups.length ? (
-    <>
-      <div className="donut">
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie
-              data={groups}
-              dataKey="value"
-              innerRadius="72%"
-              outerRadius="94%"
-              paddingAngle={4}
-              stroke="none"
-              cornerRadius={5}
-            >
-              {groups.map((c, i) => (
-                <Cell key={c.name} fill={palette[i % palette.length]} />
-              ))}
-            </Pie>
-            <Tooltip formatter={(v) => money(Number(v))} />
-          </PieChart>
-        </ResponsiveContainer>
-        <div className="donut-center">
-          <small>Total spending</small>
-          <strong>{money(total)}</strong>
-        </div>
-      </div>
-      <div className="category-legend">
-        {groups.slice(0, 4).map((c, i) => (
-          <div key={c.name}>
-            <span>
-              <i style={{ background: palette[i] }} />
-              {c.name}
-            </span>
-            <strong>{Math.round((c.value / total) * 100)}%</strong>
-          </div>
-        ))}
-      </div>
-      {groups.length > 4 && (
-        <small className="muted">
-          + {groups.length - 4} more categories shown in chart
-        </small>
-      )}
-    </>
-  ) : (
-    <Empty
-      title="A clean slate"
-      text="Your expense categories will appear here."
-    />
-  );
-}
+function CategoryChart({rows}:{rows:RecordItem[]}) { return <CategoryDonut rows={rows}/>; }
 function TransactionList({
   rows,
   data,
@@ -2533,6 +2471,7 @@ function Editor({
   }[table];
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (saving || (isTx && !validateTransaction(e.currentTarget))) return;
     setSaving(true);
     setError("");
     try {
@@ -2653,7 +2592,7 @@ function Editor({
       }
       onClose={onClose}
     >
-      <form ref={formRef} onSubmit={onSubmit}>
+      <form ref={formRef} noValidate={isTx} onSubmit={onSubmit} onInput={e=>{const target=e.target as HTMLElement;target.removeAttribute("aria-invalid");target.classList.remove("sk-field-shake")}}>
         {isTx && !daily && (
           <div
             className={typeChosen ? "segmented" : "segmented sk-type-picker"}
@@ -2959,23 +2898,23 @@ function Editor({
                 {error}
               </div>
             )}
-            {isTx && !item && (
+            {isTx && (
               <div className="sk-expense-slide">
                 <SlideAction
-                  label="Slide to stack it"
+                  label={item ? "Slide to save changes" : "Slide to stack it"}
                   disabled={saving}
                   onConfirm={() => formRef.current?.requestSubmit()}
                 />
               </div>
             )}
-            <div className="modal-footer">
+            {!isTx && <div className="modal-footer">
               <Button onClick={onClose} disabled={saving}>
                 Cancel
               </Button>
               <Button type="submit" variant="primary" disabled={saving}>
                 {saving ? "Saving…" : item ? "Save changes" : `Add ${label}`}
               </Button>
-            </div>
+            </div>}
           </div>
         )}
       </form>
@@ -3391,6 +3330,7 @@ function Analytics({
   data: Data;
   range: [string, string];
 }) {
+  const forecast = salaryForecast(data);
   const [category, setCategory] = useState("All categories"),
     [granularity, setGranularity] = useState("Daily");
   const filtered = rows.filter(
@@ -3502,6 +3442,7 @@ function Analytics({
           <CategoryChart rows={filtered} />
         </section>
         <section className="card cashflow-card">
+          <SalaryForecastCard forecast={forecast}/>
           <CardHeading
             title="Spending & cash flow"
             action={
@@ -4356,3 +4297,5 @@ function SettingsPage({
     </div>
   );
 }
+
+function SalaryForecastCard({forecast}:{forecast:ReturnType<typeof salaryForecast>}) {return <section className="sk-salary-forecast" aria-label="Until next salary">{forecast?<><div className="sk-forecast-heading"><h3>Until next salary</h3><small>Through {dateLabel(forecast.until)}</small></div><div className="sk-forecast-values"><div><span>Total expenses</span><strong>{money(forecast.expenses)}</strong></div><div className={forecast.savings<0?'is-negative':''}><span>Total savings</span><strong>{money(forecast.savings)}</strong></div></div><p>Recorded + scheduled this pay cycle. Salary arrives {dateLabel(forecast.nextSalary)}.</p>{forecast.savings<0&&<small className="is-negative">{money(-forecast.savings)} short of covering this cycle.</small>}</>:<><h3>Until next salary</h3><p>Add a recurring income in Salary to see your forecast.</p></>}</section>}

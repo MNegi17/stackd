@@ -1,0 +1,7 @@
+﻿// @vitest-environment jsdom
+import {it,expect,afterEach} from 'vitest';
+import {render,fireEvent,screen,cleanup} from '@testing-library/react';
+import CategoryDonut from './CategoryDonut';
+afterEach(cleanup);
+it('selects only arcs, changes the centre and toggles back',()=>{const {container}=render(<CategoryDonut rows={[{id:'a',name:'Food',type:'expense',category:'Food',amount:100},{id:'b',name:'Travel',type:'expense',category:'Travel',amount:200}]}/>);const arc=screen.getByRole('button',{name:/Food:/});fireEvent.click(arc);expect(arc.getAttribute('aria-pressed')).toBe('true');expect(container.querySelector('.donut-center')?.textContent).toContain('Food');fireEvent.click(container.querySelector('svg')!);expect(arc.getAttribute('aria-pressed')).toBe('true');fireEvent.click(arc);expect(container.querySelector('.donut-center')?.textContent).toContain('Total spending');expect(container.querySelector('.recharts-tooltip-wrapper')).toBeNull()});
+it('supports keyboard selection and clears selection when data no longer contains it',()=>{const {rerender,container}=render(<CategoryDonut rows={[{id:'a',name:'Food',type:'expense',category:'Food',amount:100}]}/>);fireEvent.keyDown(screen.getByRole('button',{name:/Food:/}),{key:'Enter'});expect(screen.getByRole('button',{name:/Food:/}).getAttribute('aria-pressed')).toBe('true');rerender(<CategoryDonut rows={[{id:'b',name:'Travel',type:'expense',category:'Travel',amount:200}]}/>);expect(container.querySelector('.donut-center')?.textContent).toContain('Total spending')});

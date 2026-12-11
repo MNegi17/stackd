@@ -48,17 +48,18 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 describe("stackd public experience", () => {
-  it("creates and pauses a daily estimate from the dashboard", async () => {
-    render(<App initialView="app" />);
-    fireEvent.click(screen.getByRole('button',{name:'Daily auto-entry'}));
-    const dialog=screen.getByRole('dialog');
-    expect((within(dialog).getByLabelText('Merchant / description') as HTMLInputElement).value).toBe('Daily spending');
-    expect((within(dialog).getByLabelText(/^Amount/) as HTMLInputElement).value).toBe('1000');
-    const slider=within(dialog).getByRole('slider',{name:'Slide to stack it'});fireEvent.change(slider,{target:{value:'100'}});fireEvent.pointerUp(slider);
-    await screen.findByRole('button',{name:'Pause'});
-    fireEvent.click(screen.getByRole('button',{name:'Pause'}));
-    await screen.findByRole('button',{name:'Resume'});
-    expect(screen.getByText(/Daily spending.*Paused/)).toBeTruthy();
+  it("marks empty fields and keeps transaction save slider-only", () => {
+    render(<App initialView="app"/>);
+    expect(screen.queryByRole('button',{name:'Daily auto-entry'})).toBeNull();
+    fireEvent.click(screen.getByRole('button',{name:'Add transaction'}));
+    const dialog=screen.getByRole('dialog');fireEvent.click(within(dialog).getByRole('button',{name:'expense'}));
+    expect(within(dialog).queryByRole('button',{name:'Cancel'})).toBeNull();
+    expect(within(dialog).queryByRole('button',{name:'Add transaction'})).toBeNull();
+    const slider=within(dialog).getByRole('slider');fireEvent.change(slider,{target:{value:'100'}});fireEvent.pointerUp(slider);
+    const field=within(dialog).getByLabelText('Merchant / description');expect(field.getAttribute('aria-invalid')).toBe('true');
+    expect(within(dialog).getByLabelText(/^Amount/).getAttribute('aria-invalid')).toBe('true');
+    expect(field.classList.contains('sk-field-shake')).toBe(true);
+    fireEvent.input(field,{target:{value:'Lunch'}});expect(field.hasAttribute('aria-invalid')).toBe(false);
   });
   it("logs an expense through the drag control and celebrates only after saving", async () => {
     render(<App initialView="app" />);

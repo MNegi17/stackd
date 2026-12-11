@@ -17,7 +17,7 @@ it('shows the two-second splash then login, never the landing page',async()=>{
 it('restores an existing session into the dashboard after the splash',async()=>{
  state.session={user:{id:'returning-user'}};render(<App/>);
  await act(async()=>{await vi.advanceTimersByTimeAsync(2000)});
- expect(window.location.pathname).toBe('/app');expect(screen.queryByLabelText('Email address')).toBeNull();expect(screen.getByRole('button',{name:'Daily auto-entry'})).toBeTruthy();
+ expect(window.location.pathname).toBe('/app');expect(screen.queryByLabelText('Email address')).toBeNull();expect(screen.getByRole('button',{name:'Add transaction'})).toBeTruthy();
  await act(async()=>{state.callback?.('TOKEN_REFRESHED',state.session)});expect(window.location.pathname).toBe('/app');
  await act(async()=>{state.callback?.('SIGNED_OUT',null)});expect(screen.getByLabelText('Email address')).toBeTruthy();expect(window.location.pathname).toBe('/login');
 });

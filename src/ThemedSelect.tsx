@@ -52,6 +52,8 @@ export default function ThemedSelect({
   const choose = (i: number) => {
     if (!choices[i] || choices[i].disabled) return;
     setValue(choices[i].value);
+    button.current?.removeAttribute("aria-invalid");
+    button.current?.classList.remove("sk-field-shake");
     setOpen(false);
     button.current?.focus();
   };

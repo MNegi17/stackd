@@ -4816,3 +4816,21 @@ button {
  .native-app .sk-auth { padding-top:24px; padding-bottom:calc(24px + env(safe-area-inset-bottom)); }
 }
 @media(prefers-reduced-motion:reduce) { .sk-splash-logo,.sk-splash-progress i { animation:none; } }
+.sk-field-shake { animation:stackd-shake .32s ease-in-out; }
+[aria-invalid="true"] { border:2px solid #ff6474!important; box-shadow:0 0 0 3px #ff64741a!important; }
+@keyframes stackd-shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-5px)} 40%,80%{transform:translateX(5px)} }
+.sk-interactive-donut svg { width:100%; height:100%; overflow:visible; }
+.sk-interactive-donut path { cursor:pointer; transition:transform .24s ease,filter .24s ease; outline:none; -webkit-tap-highlight-color:transparent; }
+.sk-interactive-donut path:focus-visible { stroke:var(--text); stroke-width:2px; }
+.sk-interactive-donut .donut-center { pointer-events:none; gap:6px; }
+.sk-interactive-donut .donut-center strong { font-size:clamp(20px,5vw,30px); }
+.sk-interactive-donut .donut-center small { max-width:130px; white-space:normal; }
+.sk-salary-forecast { padding:0 0 24px; margin-bottom:24px; border-bottom:1px solid var(--line); }
+.sk-forecast-heading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.sk-forecast-heading h3 { margin:0; }
+.sk-salary-forecast small,.sk-salary-forecast p { color:var(--muted); font-size:13px; line-height:1.5; }
+.sk-forecast-values { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:20px 0 12px; }
+.sk-forecast-values span { display:block; font-size:14px; margin-bottom:7px; }
+.sk-forecast-values strong { font-size:clamp(22px,4vw,32px); overflow-wrap:anywhere; }
+.sk-salary-forecast .is-negative { color:#ed6374; }
+@media(prefers-reduced-motion:reduce) { .sk-field-shake { animation:none; } .sk-interactive-donut path { transition:none; } }
