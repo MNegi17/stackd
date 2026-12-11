@@ -1,3 +1,4 @@
+import InteractiveChart from "./InteractiveChart";
 import CategoryDonut from "./CategoryDonut";
 import {salaryForecast} from "./forecast";
 import {validateTransaction} from "./validation";
@@ -60,18 +61,6 @@ import {
   AlertCircle,
   ExternalLink,
 } from "lucide-react";
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  BarChart,
-  Bar,
-  Legend,
-} from "recharts";
 import {
   type Data,
   type RecordItem,
@@ -831,9 +820,9 @@ export default function App({
               </div>
               <h1>
                 {page === "Overview"
-                  ? `Hello, ${profile || "there"} `
+                  ? `Hello, ${((profile || user?.user_metadata?.name || "").trim().split(/\s+/)[0]) || "there"}`
                   : titles[page][1]}
-                {page === "Overview" && <span className="hello">✳</span>}
+
               </h1>
             </div>
             <div className="heading-actions">
@@ -2169,119 +2158,9 @@ function chartData(rows: RecordItem[], start: string, end: string) {
     ...totals(r),
   }));
 }
-function CashChart({
-  rows,
-  start,
-  end,
-  bar = false,
-}: {
-  rows: RecordItem[];
-  start: string;
-  end: string;
-  bar?: boolean;
-}) {
-  if (!rows.length)
-    return (
-      <Empty
-        title="Your story starts here"
-        text="Add transactions to see your cash flow."
-      />
-    );
-  const points = chartData(rows, start, end);
-  return (
-    <div
-      className="chart"
-      role="img"
-      aria-label="Income and expenses chart for the selected period"
-    >
-      <ResponsiveContainer width="100%" height="100%">
-        {bar ? (
-          <BarChart data={points}>
-            <CartesianGrid
-              strokeDasharray="3 5"
-              vertical={false}
-              stroke="var(--line)"
-            />
-            <XAxis
-              dataKey="name"
-              tickLine={false}
-              axisLine={false}
-              minTickGap={25}
-              tick={{ fontSize: 12 }}
-            />
-            <YAxis
-              tickFormatter={(v) => (v >= 1000 ? `${v / 1000}k` : v)}
-              axisLine={false}
-              tickLine={false}
-              width={45}
-              tick={{ fontSize: 12 }}
-            />
-            <Tooltip formatter={(v) => money(Number(v))} />
-            <Bar
-              dataKey="income"
-              fill="#30E48D"
-              radius={[4, 4, 0, 0]}
-              name="Income"
-            />
-            <Bar
-              dataKey="expenses"
-              fill="#C8F53C"
-              radius={[4, 4, 0, 0]}
-              name="Expenses"
-            />
-          </BarChart>
-        ) : (
-          <AreaChart data={points}>
-            <defs>
-              <linearGradient id="incomeFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#30E48D" stopOpacity={0.16} />
-                <stop offset="100%" stopColor="#30E48D" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid
-              strokeDasharray="3 5"
-              vertical={false}
-              stroke="var(--line)"
-            />
-            <XAxis
-              dataKey="name"
-              tickLine={false}
-              axisLine={false}
-              minTickGap={32}
-              tick={{ fontSize: 12, fill: "#8b9499" }}
-            />
-            <YAxis
-              tickFormatter={(v) => (v >= 1000 ? `${v / 1000}k` : v)}
-              axisLine={false}
-              tickLine={false}
-              width={45}
-              tick={{ fontSize: 12, fill: "#8b9499" }}
-            />
-            <Tooltip
-              formatter={(v) => money(Number(v))}
-              contentStyle={{ borderRadius: 12, border: "1px solid #e4e9e6" }}
-            />
-            <Area
-              type="monotone"
-              dataKey="income"
-              stroke="#30E48D"
-              fill="url(#incomeFill)"
-              strokeWidth={2.5}
-              name="Income"
-            />
-            <Area
-              type="monotone"
-              dataKey="expenses"
-              stroke="#C8F53C"
-              fill="transparent"
-              strokeWidth={2.5}
-              name="Expenses"
-            />
-          </AreaChart>
-        )}
-      </ResponsiveContainer>
-    </div>
-  );
+function CashChart({rows,start,end,bar=false}:{rows:RecordItem[];start:string;end:string;bar?:boolean}) {
+ if(!rows.length)return <Empty title="Your story starts here" text="Add transactions to see your cash flow."/>;
+ return <InteractiveChart points={chartData(rows,start,end)} series={[{key:'income',label:'Income',color:'#30E48D'},{key:'expenses',label:'Expenses',color:'#C8F53C'}]} bar={bar} label="Income and expenses chart for the selected period"/>;
 }
 function CategoryChart({rows}:{rows:RecordItem[]}) { return <CategoryDonut rows={rows}/>; }
 function TransactionList({
@@ -3457,32 +3336,7 @@ function Analytics({
               </select>
             }
           />
-          <div className="chart">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={trend}>
-                <CartesianGrid strokeDasharray="3 5" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} minTickGap={35} />
-                <YAxis
-                  width={50}
-                  tickFormatter={(v) => (v >= 1000 ? v / 1000 + "k" : v)}
-                />
-                <Tooltip formatter={(v) => money(Number(v))} />
-                <Legend />
-                <Area
-                  dataKey="expenses"
-                  name="Expenses"
-                  stroke="#30E48D"
-                  fill="#C8F53C"
-                />
-                <Area
-                  dataKey="savings"
-                  name="Net cash flow"
-                  stroke="#61A4F4"
-                  fill="transparent"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+          <InteractiveChart points={trend} series={[{key:'expenses',label:'Expenses',color:'#30E48D'},{key:'savings',label:'Net cash flow',color:'#61A4F4'}]} label="Spending and cash flow"/>
         </section>
         <section className="card insight-card">
           <CardHeading title="The bigger picture" />

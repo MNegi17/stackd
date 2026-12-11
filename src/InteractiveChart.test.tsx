@@ -1,0 +1,10 @@
+// @vitest-environment jsdom
+import {it,expect,afterEach} from 'vitest';
+import {render,screen,fireEvent,cleanup} from '@testing-library/react';
+import InteractiveChart from './InteractiveChart';
+afterEach(cleanup);
+const points=[{name:'Dec 10',income:1000,expenses:400},{name:'Dec 11',income:0,expenses:200}];
+const series=[{key:'income',label:'Income',color:'#30E48D'},{key:'expenses',label:'Expenses',color:'#C8F53C'}];
+it('raises only the tapped line and toggles off without a floating tooltip',()=>{const {container}=render(<InteractiveChart points={points} series={series} label="Cash flow"/>);const line=screen.getByRole('button',{name:'Select Expenses'});fireEvent.click(line);expect(line.getAttribute('aria-pressed')).toBe('true');expect(line.style.transform).toBe('translateY(-5px)');expect(container.querySelector('.sk-chart-reading')?.textContent).toContain('600');fireEvent.click(container.querySelector('svg')!);expect(line.getAttribute('aria-pressed')).toBe('true');fireEvent.click(line);expect(line.getAttribute('aria-pressed')).toBe('false');expect(screen.queryByRole('tooltip')).toBeNull()});
+it('raises a bar and shows the exact date and value inline',()=>{const {container}=render(<InteractiveChart points={points} series={series} label="Cash flow" bar/>);const bar=screen.getByRole('button',{name:/Expenses, Dec 10:/});fireEvent.keyDown(bar,{key:'Enter'});expect(bar.getAttribute('aria-pressed')).toBe('true');expect(container.querySelector('.sk-chart-reading')?.textContent).toContain('Dec 10');expect(container.querySelector('.sk-chart-reading')?.textContent).toContain('400');fireEvent.keyDown(bar,{key:' '});expect(bar.getAttribute('aria-pressed')).toBe('false')});
+it('handles zero and negative cash flow without invalid coordinates',()=>{const {container}=render(<InteractiveChart points={[{name:'Today',income:0,expenses:-200}]} series={series} label="Cash flow"/>);expect(container.innerHTML).not.toMatch(/NaN|Infinity/);expect(screen.getByRole('button',{name:'Select Expenses'})).toBeTruthy()});

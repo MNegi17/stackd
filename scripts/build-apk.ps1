@@ -17,7 +17,7 @@ try {
     & .\.android-tools\sdk\build-tools\35.0.0\apksigner.bat verify --verbose $apk
     if ($LASTEXITCODE -ne 0) { throw 'APK signature verification failed' }
     New-Item -ItemType Directory -Force public/downloads | Out-Null
-    Copy-Item -LiteralPath $apk -Destination public/downloads/stackd-v0.3.apk
+    Copy-Item -LiteralPath $apk -Destination public/downloads/stackd-v0.4.apk
     Copy-Item -LiteralPath $apk -Destination public/downloads/stackd-latest.apk
-    Get-FileHash public/downloads/stackd-v0.3.apk -Algorithm SHA256
+    Get-FileHash public/downloads/stackd-v0.4.apk -Algorithm SHA256
 } finally { Pop-Location }

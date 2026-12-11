@@ -68,15 +68,15 @@ export default function InstallApp() {
       <div>
         <span className="sk-eyebrow">YOUR STACK. TO GO.</span>
         <h2 id="install-title">stackd, on your phone.</h2>
-        <p>Android preview · v0.3</p>
+        <p>Android preview · v0.4</p>
       </div>
       <a
         className="sk-cta sk-apk-download"
-        href="/downloads/stackd-v0.3.apk"
-        download="stackd-v0.3.apk"
+        href="/downloads/stackd-v0.4.apk"
+        download="stackd-v0.4.apk"
       >
         <Download size={19} />
-        Download APK · v0.3
+        Download APK · v0.4
       </a>
       <div className="sk-install-guide">
         <small>

@@ -11,4 +11,4 @@ Your money, minus the mystery. Track everyday spending, EMIs and subscriptions, 
 
 [Visit stackd](https://spendrova-personal-finance-manan.purpleunited-9461.chatgpt.site) · [Download the Android APK](https://github.com/MNegi17/stackd/raw/refs/heads/main/public/downloads/stackd-latest.apk)
 
-**Latest Android preview: v0.3**
+**Latest Android preview: v0.4**

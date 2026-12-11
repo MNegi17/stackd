@@ -15,9 +15,9 @@ afterEach(() => {
 describe("phone install", () => {
   it("offers the versioned Android APK as a real file download", () => {
     render(<InstallApp />);
-    const link=screen.getByRole('link',{name:'Download APK · v0.3'});
-    expect(link.getAttribute('href')).toBe('/downloads/stackd-v0.3.apk');
-    expect(link.getAttribute('download')).toBe('stackd-v0.3.apk');
+    const link=screen.getByRole('link',{name:'Download APK · v0.4'});
+    expect(link.getAttribute('href')).toBe('/downloads/stackd-v0.4.apk');
+    expect(link.getAttribute('download')).toBe('stackd-v0.4.apk');
   });
   it("shows manual instructions when the browser has no install prompt", () => {
     render(<InstallApp />);
