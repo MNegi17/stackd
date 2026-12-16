@@ -42,8 +42,6 @@ import {
   Check,
   CheckCircle2,
   Menu,
-  Sun,
-  Moon,
   RefreshCw,
   Upload,
   ShieldCheck,
@@ -331,16 +329,6 @@ export default function App({
     [busy, setBusy] = useState(false),
     [auth, setAuth] = useState(false),
     [setup, setSetup] = useState(false),
-    [dark, setDark] = useState(() => {
-      try {
-        return (
-          typeof localStorage !== "undefined" &&
-          localStorage.getItem("stackd-theme") === "dark"
-        );
-      } catch {
-        return false;
-      }
-    }),
     [mobile, setMobile] = useState(false),
     [notifications, setNotifications] = useState(false),
     [confirm, setConfirm] = useState<{
@@ -393,13 +381,8 @@ export default function App({
     }
   }, [toast]);
   useEffect(() => {
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-    try {
-      localStorage.setItem("stackd-theme", dark ? "dark" : "light");
-    } catch {
-      /* Theme preference storage is optional. */
-    }
-  }, [dark]);
+    document.documentElement.dataset.theme = "dark";
+  }, []);
   useEffect(() => {
     const onInstall = (e: Event) => {
       e.preventDefault();
@@ -681,11 +664,7 @@ export default function App({
             src="/brand/stackd-lockup-on-dark.svg"
             alt="stackd"
           />
-          <img
-            className="sk-sidebar-lockup sk-sidebar-light"
-            src="/brand/stackd-lockup-on-light.svg"
-            alt="stackd"
-          />
+
         </a>
         <div className="workspace">
           <span className="avatar small">{(profile || "M").slice(0, 1)}</span>
@@ -1720,8 +1699,6 @@ export default function App({
               setProfile={setProfile}
               notifyEnabled={notifyEnabled}
               setNotifyEnabled={setNotifyEnabled}
-              dark={dark}
-              setDark={setDark}
               notice={notice}
               onSetup={() => (configured ? setAuth(true) : setSetup(true))}
               onCategory={() => add("categories")}
@@ -3819,8 +3796,6 @@ function SettingsPage({
   setProfile,
   notifyEnabled,
   setNotifyEnabled,
-  dark,
-  setDark,
   notice,
   onSetup,
   onCategory,
@@ -3838,8 +3813,6 @@ function SettingsPage({
   setProfile: (s: string) => void;
   notifyEnabled: boolean;
   setNotifyEnabled: (b: boolean) => void;
-  dark: boolean;
-  setDark: (b: boolean) => void;
   notice: (s: string) => void;
   onSetup: () => void;
   onCategory: () => void;
@@ -3928,24 +3901,6 @@ function SettingsPage({
             <small>Indian day-first dates</small>
           </div>
           <span>DD/MM/YYYY</span>
-        </div>
-        <div className="setting-row">
-          <div>
-            <strong>Appearance</strong>
-            <small>
-              {dark ? "A softer view after dark" : "Light and easy on the eyes"}
-            </small>
-          </div>
-          <div className="sk-theme-choice" role="group" aria-label="App theme">
-            <button aria-pressed={!dark} onClick={() => setDark(false)}>
-              <Sun size={16} />
-              Light
-            </button>
-            <button aria-pressed={dark} onClick={() => setDark(true)}>
-              <Moon size={16} />
-              After dark
-            </button>
-          </div>
         </div>
         <div className="setting-row">
           <div>

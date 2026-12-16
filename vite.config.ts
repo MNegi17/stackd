@@ -18,7 +18,7 @@ export default defineConfig({
           "/apple-touch-icon.png",
           "/fonts/bricolage-grotesque.ttf",
           "/brand/stackd-lockup-on-dark.svg",
-          "/brand/stackd-lockup-on-light.svg",
+          "/maskable-512.png",
           ...Object.keys(bundle).map((p) => "/" + p),
         ];
         const version = "stackd-" + Date.now();

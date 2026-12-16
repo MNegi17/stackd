@@ -39,12 +39,7 @@ export function Brand({ onClick }: { onClick: () => void }) {
         src="/brand/stackd-lockup-on-dark.svg"
         alt="stackd"
       />
-      <img
-        className="sk-lockup-light"
-        src="/brand/stackd-lockup-on-light.svg"
-        alt=""
-        aria-hidden="true"
-      />
+
     </button>
   );
 }
@@ -700,7 +695,7 @@ export default function Landing({
                 stored in PostgreSQL with user-specific access policies;
                 receipts use private storage and short-lived access links.
                 Sign-in persists on this device. Android sessions use encrypted storage. Records are not cached offline; Android exports use temporary app storage until the next launch.
-                Only your theme preference is saved in browser storage. Backups
+                Backups
                 and exports you download are unencrypted, so keep them somewhere
                 private. You can export your records or delete your account in
                 Settings.

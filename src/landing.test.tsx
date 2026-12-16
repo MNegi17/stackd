@@ -91,15 +91,13 @@ describe("stackd public experience", () => {
     );
     expect(screen.getByRole("status").textContent).toContain("temporary demo");
   });
-  it("changes and remembers the theme from Settings only", () => {
+  it("ignores legacy light preferences and removes the appearance picker", () => {
+    localStorage.setItem("stackd-theme","light");
+    document.documentElement.dataset.theme="light";
     render(<App initialView="app" initialPage="Settings" />);
-    expect(screen.queryByRole("button", { name: "Toggle theme" })).toBeNull();
-    const group = screen.getByRole("group", { name: "App theme" });
-    fireEvent.click(within(group).getByRole("button", { name: "After dark" }));
     expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(localStorage.getItem("stackd-theme")).toBe("dark");
-    fireEvent.click(within(group).getByRole("button", { name: "Light" }));
-    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(screen.queryByText("Appearance")).toBeNull();
+    expect(screen.queryByRole("group",{name:"App theme"})).toBeNull();
   });
   it("opens the landing page by default, and signup leads to its own form", () => {
     render(<App />);
